@@ -1,0 +1,139 @@
+
+-- WEEK 3 STUDENT LEARNING RESOURCE PLATFORM
+-- DATABASE SQL QUERIES
+
+-- 1. CREATE TABLES
+
+CREATE TABLE Courses (
+    CourseID INT AUTO_INCREMENT PRIMARY KEY,
+    CourseName VARCHAR(100) NOT NULL,
+    Description TEXT
+);
+
+CREATE TABLE Modules (
+    ModuleID INT AUTO_INCREMENT PRIMARY KEY,
+    CourseID INT NOT NULL,
+    ModuleName VARCHAR(100) NOT NULL,
+    Description TEXT,
+    FOREIGN KEY (CourseID)
+    REFERENCES Courses(CourseID)
+);
+
+CREATE TABLE Resources (
+    ResourceID INT AUTO_INCREMENT PRIMARY KEY,
+    ModuleID INT NOT NULL,
+    Title VARCHAR(150) NOT NULL,
+    ResourceType VARCHAR(50),
+    ResourceURL VARCHAR(255),
+    FOREIGN KEY (ModuleID)
+    REFERENCES Modules(ModuleID)
+);
+
+-- 2. INSERT COURSES
+
+INSERT INTO Courses (CourseName, Description)
+VALUES
+('Web Development', 'Learn HTML, CSS and PHP'),
+('Database Systems', 'Learn SQL and database design'),
+('Programming', 'Learn programming fundamentals'),
+('Networking', 'Learn computer networking');
+
+-- 3. INSERT MODULES
+
+INSERT INTO Modules (CourseID, ModuleName, Description)
+VALUES
+(1, 'HTML Basics', 'Introduction to HTML'),
+(1, 'CSS Basics', 'Introduction to CSS'),
+(2, 'SQL Fundamentals', 'Learn SQL queries'),
+(2, 'Database Design', 'Learn database relationships'),
+(3, 'Python Basics', 'Introduction to Python');
+
+-- 4. INSERT RESOURCES
+
+INSERT INTO Resources
+(ModuleID, Title, ResourceType, ResourceURL)
+VALUES
+(1, 'HTML Introduction', 'Video', 'https://example.com/html'),
+(1, 'HTML Notes', 'PDF', 'https://example.com/html-notes'),
+(2, 'CSS Tutorial', 'Video', 'https://example.com/css'),
+(3, 'SQL Introduction', 'Article', 'https://example.com/sql'),
+(3, 'SQL Practice', 'PDF', 'https://example.com/sql-practice'),
+(4, 'Database Relationships', 'Video', 'https://example.com/database'),
+(5, 'Python Introduction', 'Video', 'https://example.com/python');
+
+-- 5. SELECT QUERIES
+
+SELECT * FROM Courses;
+SELECT * FROM Modules;
+SELECT * FROM Resources;
+
+-- 6. INNER JOIN
+
+SELECT
+    Resources.Title,
+    Resources.ResourceType,
+    Modules.ModuleName,
+    Courses.CourseName
+FROM Resources
+INNER JOIN Modules
+ON Resources.ModuleID = Modules.ModuleID
+INNER JOIN Courses
+ON Modules.CourseID = Courses.CourseID;
+
+-- 7. LEFT JOIN
+
+SELECT
+    Courses.CourseName,
+    Modules.ModuleName
+FROM Courses
+LEFT JOIN Modules
+ON Courses.CourseID = Modules.CourseID;
+
+-- 8. CREATE VIEW
+
+CREATE VIEW CourseResourceView AS
+SELECT
+    Courses.CourseName,
+    Modules.ModuleName,
+    Resources.Title,
+    Resources.ResourceType
+FROM Courses
+INNER JOIN Modules
+ON Courses.CourseID = Modules.CourseID
+INNER JOIN Resources
+ON Modules.ModuleID = Resources.ModuleID;
+
+-- 9. SELECT VIEW
+
+SELECT * FROM CourseResourceView;
+
+-- 10. COUNT AND GROUP BY
+
+SELECT
+    Courses.CourseName,
+    COUNT(Resources.ResourceID) AS TotalResources
+FROM Courses
+LEFT JOIN Modules
+ON Courses.CourseID = Modules.CourseID
+LEFT JOIN Resources
+ON Modules.ModuleID = Resources.ModuleID
+GROUP BY Courses.CourseID, Courses.CourseName;
+
+-- 11. COMMON TABLE EXPRESSION (CTE)
+
+WITH ResourceCounts AS (
+    SELECT
+        Modules.CourseID,
+        COUNT(Resources.ResourceID) AS TotalResources
+    FROM Modules
+    LEFT JOIN Resources
+    ON Modules.ModuleID = Resources.ModuleID
+    GROUP BY Modules.CourseID
+)
+SELECT
+    Courses.CourseName,
+    COALESCE(ResourceCounts.TotalResources, 0)
+    AS TotalResources
+FROM Courses
+LEFT JOIN ResourceCounts
+ON Courses.CourseID = ResourceCounts.CourseID;
